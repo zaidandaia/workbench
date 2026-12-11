@@ -489,6 +489,18 @@ function loadSession(){ try{ return JSON.parse(localStorage.getItem(SK)||'null')
 function saveSession(s){ try{ if(s) localStorage.setItem(SK, JSON.stringify(s)); else localStorage.removeItem(SK); }catch(e){} }
 function authErr(msg){ const e=$('#authErr'); if(e) e.textContent = msg||''; }
 
+let AUTH_MODE = 'login';
+function setMode(m){
+  AUTH_MODE = m;
+  authErr('');
+  const isUp = (m === 'signup');
+  const w = $('#pass2Wrap'); if(w) w.style.display = isUp ? '' : 'none';
+  const b1 = $('#authLogin'), b2 = $('#authSignup'), t = $('#authTitle');
+  if(b1) b1.textContent = isUp ? '注册并进入' : '登录';
+  if(b2) b2.textContent = isUp ? '已有账号？去登录' : '没有账号？注册一个';
+  if(t) t.textContent = isUp ? '注册工作台' : '登录工作台';
+}
+
 let RECOVERY = null;
 function recoverToken(){
   try{
@@ -623,7 +635,7 @@ async function doLogin(signup){
   }catch(e){
     authErr(String(e.message||e));
   }finally{
-    b1.disabled = false; b2.disabled = false; b1.textContent = '登录';
+    b1.disabled = false; b2.disabled = false; b1.textContent = (AUTH_MODE === 'signup' ? '注册并进入' : '登录');
   }
 }
 
@@ -1428,9 +1440,11 @@ document.addEventListener('change', function(e){
 function init(){
   state = load();
   render();
-  $('#authLogin').addEventListener('click', function(){ doLogin(false); });
-  $('#authSignup').addEventListener('click', function(){ doLogin(true); });
-  $('#authPass').addEventListener('keydown', function(e){ if(e.key === 'Enter') doLogin(false); });
+  $('#authLogin').addEventListener('click', function(){ doLogin(AUTH_MODE === 'signup'); });
+  $('#authSignup').addEventListener('click', function(){ setMode(AUTH_MODE === 'signup' ? 'login' : 'signup'); });
+  $('#authPass').addEventListener('keydown', function(e){ if(e.key === 'Enter') doLogin(AUTH_MODE === 'signup'); });
+  $('#authPass2').addEventListener('keydown', function(e){ if(e.key === 'Enter') doLogin(true); });
+  setMode('login');
   $('#authEmail').addEventListener('keydown', function(e){ if(e.key === 'Enter') $('#authPass').focus(); });
   $('#authForgot').addEventListener('click', doForgot);
   $('#resetSave').addEventListener('click', doReset);
